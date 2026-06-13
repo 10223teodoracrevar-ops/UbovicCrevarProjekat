@@ -22,6 +22,113 @@
             </ul>
         </nav>
     </header>
+    <main>
+        <section>
+            <h1>Dostupni Dead by Daylight Paketi (Bundles)</h1>
+            <p>Pregled svih paketa iz baze sa akcijskim cenama. Redovi su obojeni na osnovu cene (Zeleno: do 10€, Žuto:
+                od 10€ do 20€, Crveno: preko 20€).</p>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Naziv Paketa</th>
+                            <th>Kategorija</th>
+                            <th>Akcijska Cena</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (bundlovi && bundlovi.length> 0) { %>
+                            <% bundlovi.forEach(bundle=> { %>
+                                <% let klasaBoje='' ; let cena=Number(bundle.cena_eur); if(cena <=10) {
+                                    klasaBoje='row-cheap' ; } else if(cena> 10 && cena <= 20) { klasaBoje='row-medium' ;
+                                        } else { klasaBoje='row-expensive' ; } %>
+                                        <tr class="<%= klasaBoje %>">
+                                            <td>
+                                                <%= bundle.id %>
+                                            </td>
+                                            <td><strong>
+                                                    <%= bundle.naziv_bundla %>
+                                                </strong></td>
+                                            <td>
+                                                <%= bundle.naziv_kategorije || 'Nema kategorije' %>
+                                            </td>
+                                            <td>
+                                                <%= bundle.cena_eur %> €
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                            <% } else { %>
+                                                <tr>
+                                                    <td colspan="4" style="text-align: center; color: #ff4444;">Trenutno
+                                                        nema dostupnih bundlova u bazi.</td>
+                                                </tr>
+                                                <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="chart-box" style="max-width: 500px; margin: 0 auto;">
+                <h2>Statistika prodaje po platformama</h2>
+                <p>Ovaj pie chart dinamički preuzima podatke o udelu gejming platformi direktno iz baze.</p>
+                <div style="position: relative; height:300px; width:100%">
+                    <canvas id="platformChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Dead by Daylight Prodaja Bundlova - Node.js Projekat</p>
+    </footer>
+
+    <script>
+
+        const siroviPodaci = '<%- JSON.stringify(grafikPodaci) %>';
+        const podaciIzBaze = siroviPodaci ? JSON.parse(siroviPodaci) : [];
+
+
+        const labele = podaciIzBaze.map(stavka => stavka.platforma || 'Nepoznato');
+        const vrednosti = podaciIzBaze.map(stavka => stavka.broj_prodatih || 0);
+
+
+        if (vrednosti.length > 0) {
+            const ctx = document.getElementById('platformChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: labele,
+                    datasets: [{
+                        label: 'Broj prodatih paketa',
+                        data: vrednosti,
+                        backgroundColor: [
+                            '#ff4444',
+                            '#3498db',
+                            '#2ecc71',
+                            '#f1c40f'
+                        ],
+                        borderWidth: 1,
+                        borderColor: '#1e1e1e'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#ffffff'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 
 </html>
